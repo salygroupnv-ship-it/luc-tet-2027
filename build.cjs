@@ -23,7 +23,7 @@ buildSync({
   legalComments: 'none',
   banner: { js: '/*!\n' + credits + '\n*/' }
 });
-for (const file of ['index.html', 'favicon.svg', 'quan-luc.svg']) {
+for (const file of ['index.html', 'luc-coffee-tea.png', 'quan-luc.svg']) {
   copyFileSync(join('src', file), join('docs', file));
 }
 writeFileSync('docs/.nojekyll', '');

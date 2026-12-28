@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {CalendarDays, Check, Coffee, Info, LoaderCircle} from 'lucide-react';
+import {CalendarDays, Check, Info, LoaderCircle} from 'lucide-react';
 import {branches, dateLabel, fresh, getError, jobs, plans, supports, type Change} from './data';
 import {Choice, Schedule, steps, Summary} from './fields';
 import {createSender, site} from './send';
@@ -76,7 +76,10 @@ function Form() {
 
   return <>
     <header><div className="wrap nav">
-      <div className="brand"><div className="stamp"><Coffee size={22} strokeWidth={1.8}/></div>LỤC <span>CAFÉ</span></div>
+      <div className="brand">
+        <img src="./luc-coffee-tea.png" width="1000" height="1000" alt=""/>
+        Lục Coffee &amp; Tea
+      </div>
       <span className="internal">Dành cho nhân viên</span>
     </div></header>
     <main className="wrap">
@@ -177,7 +180,7 @@ function Form() {
         </section>
       </div>
     </main>
-    <footer className="wrap">LỤC CAFÉ <span>·</span> Tết Đinh Mùi 2027</footer>
+    <footer className="wrap">Lục Coffee &amp; Tea <span>·</span> Tết Đinh Mùi 2027</footer>
   </>;
 }
 
