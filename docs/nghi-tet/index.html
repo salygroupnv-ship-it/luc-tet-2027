@@ -9,8 +9,8 @@
   <title>Đăng ký nghỉ Tết 2027 · Lục Coffee &amp; Tea</title>
   <meta name="description" content="Nhân viên LỤC đăng ký ngày nghỉ, ngày lên lại và khung giờ nhận ca đầu tiên sau Tết Đinh Mùi 2027.">
   <link rel="icon" href="../luc-coffee-tea.png">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="form.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="form.js?v=4"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -56,7 +56,7 @@
         <button type="button" disabled><b>2</b>Lịch nghỉ</button><i></i>
         <button type="button" disabled><b>3</b>Cam kết</button>
       </nav>
-      <form id="leave" novalidate autocomplete="off" method="post" accept-charset="UTF-8" action="https://docs.google.com/forms/d/e/1FAIpQLScNcUsRl4Q8QCe9zFxc92fWziBTwqbHaXOJ0SeXUyQboyv3Hw/formResponse">
+      <form id="leave" novalidate autocomplete="off" method="post" accept-charset="UTF-8" target="luc-response" action="https://docs.google.com/forms/d/e/1FAIpQLScNcUsRl4Q8QCe9zFxc92fWziBTwqbHaXOJ0SeXUyQboyv3Hw/formResponse?embedded=true">
         <section>
           <h2 tabindex="-1">Thông tin nhân viên</h2>
           <p class="lead">Phiếu này dành riêng cho các bạn nghỉ Tết tại LỤC.</p>
@@ -81,13 +81,13 @@
         </section>
         <section hidden>
           <h2 tabindex="-1">Lịch nghỉ và trở lại</h2>
-          <p class="lead">Lịch chung đã điền sẵn. Nếu xin nghỉ thêm, bạn chỉnh ngày bên dưới để quản lý xem xét.</p>
+          <p class="lead">Chọn ngày bạn cam kết đi làm lại và khung giờ có thể nhận ca đầu tiên. Nếu nghỉ thêm ngoài lịch chung, bạn cần chờ quản lý duyệt.</p>
           <div class="pair">
             <div><label for="start">Bắt đầu nghỉ</label><div class="date"><input type="date" id="start" value="2027-02-05" max="2027-02-05" required><span aria-hidden="true">05/02/2027</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
-            <div><label for="back">Cam kết đi làm lại</label><div class="date"><input type="date" id="back" value="2027-02-11" min="2027-02-11" required><span aria-hidden="true">11/02/2027</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
+            <div><label for="back">Ngày đi làm lại</label><div class="date"><input type="date" id="back" required><span aria-hidden="true">Chọn ngày</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
           </div>
           <div id="request" class="notice" role="status" hidden></div>
-          <label for="arrive">Ngày bạn lên lại sau Tết</label>
+          <label for="arrive">Ngày bạn lên lại</label>
           <div class="date"><input type="date" id="arrive" required aria-describedby="hint"><span aria-hidden="true">Chọn ngày</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div>
           <p id="hint" class="hint">Nếu ở tại chỗ, chọn ngày bạn sẵn sàng đi làm.</p>
           <fieldset><legend>Giờ nhận ca đầu tiên</legend><div class="pair time">
@@ -102,7 +102,7 @@
           <label for="sign">Nhập lại họ và tên để xác nhận</label>
           <input id="sign" type="text" maxlength="100" placeholder="Họ và tên của bạn" required>
           <label class="pledge"><input id="agree" type="checkbox" required><span id="pledge">Tôi đã đọc chính sách nghỉ Tết của LỤC và cam kết đi làm lại đúng ngày, đúng ca đã thống nhất. Tôi sẽ báo ngay nếu có thay đổi và chỉ nghỉ thêm hoặc đổi lịch khi Ban Quản lý chấp thuận.</span></label>
-          <p class="hint">Sau khi gửi, hãy chờ thông báo xác nhận. Mọi đề nghị nghỉ thêm đều cần quản lý phê duyệt.</p>
+          <p class="hint">Bấm “Gửi đăng ký” để nộp phiếu. Bạn sẽ xem được lịch vừa điền và thông báo tiếp nhận ngay tại đây.</p>
         </section>
         <p id="error" role="alert" hidden></p>
         <div class="actions">
@@ -110,6 +110,20 @@
           <button id="next" type="submit" disabled><span>Tiếp tục</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
       </form>
+      <section id="receipt" hidden aria-labelledby="receipt-title">
+        <h2 id="receipt-title" tabindex="-1">Lịch bạn vừa điền</h2>
+        <dl id="details"></dl>
+        <div class="result">
+          <h3 id="response-title" role="status">Đang gửi đăng ký…</h3>
+          <iframe name="luc-response" id="answer" title="Thông báo tiếp nhận của LỤC" referrerpolicy="no-referrer"></iframe>
+          <p class="hint">Nếu chưa thấy thông báo “LỤC đã nhận đăng ký”, hãy kiểm tra mạng và liên hệ quản lý trước khi gửi lại.</p>
+        </div>
+        <div class="actions">
+          <button id="retry" type="button" hidden>Kiểm tra lại</button>
+          <button id="save" type="button" class="primary">Lưu phiếu</button>
+        </div>
+        <p class="hint">Bạn có thể lưu lịch vừa điền trên thiết bị. Nghỉ thêm vẫn cần Ban Quản lý phê duyệt.</p>
+      </section>
     </div>
   </main>
   <footer>LỤC COFFEE &amp; TEA</footer>
@@ -117,7 +131,7 @@
     <div class="modal">
       <button id="dismiss" type="button" aria-label="Đóng">×</button>
       <h2 id="ruleTitle">Quy định nghỉ Tết</h2>
-      <h3>Lịch nghỉ chính thức</h3><p>Từ 05/02 đến hết 10/02/2027, tổng cộng 6 ngày. Theo lịch chung, bạn trở lại từ 11/02/2027.</p>
+      <h3>Lịch nghỉ chính thức</h3><p>Từ 05/02 đến hết 10/02/2027, tổng cộng 6 ngày. Bạn tự chọn ngày đi làm lại và xác nhận lịch với quản lý.</p>
       <h3>Nếu cần nghỉ thêm</h3><p>Báo trước ít nhất 30 ngày và chờ Ban Quản lý xác nhận. Quy định này áp dụng cả khi nghỉ thêm 1–2 ngày. Nếu cần nghỉ quá 2 ngày trước hoặc quá 2 ngày sau Tết, hãy trao đổi trực tiếp với quản lý.</p>
       <h3>Khi quay lại</h3><p>Đi làm đúng ngày và ca đã thống nhất. Nếu không thể trở lại đúng hạn, hãy báo ngay cho Ban Quản lý. Không tự ý kéo dài kỳ nghỉ hoặc đổi ca khi chưa được chấp thuận.</p>
       <p>Việc tự ý nghỉ quá hạn, không báo hoặc không trở lại đúng hẹn sẽ được ghi nhận và xem xét theo nội quy, thỏa thuận làm việc và quy định hiện hành.</p>

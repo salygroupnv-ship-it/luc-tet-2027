@@ -8,7 +8,7 @@ const next = id('next');
 const prev = id('prev');
 const clean = str => str.normalize('NFC').trim().replace(/\s+/g, ' ');
 const norm = str => clean(str).toLocaleLowerCase('vi');
-const START = '2027-02-05', BACK = '2027-02-11';
+const START = '2027-02-05', AFTER_TET = '2027-02-11';
 const vn = s => s.split('-').reverse().join('/');
 const day = s => Date.parse(s + 'T00:00:00Z') / 86400000;
 const dateOf = n => new Date(n * 86400000).toISOString().slice(0, 10);
@@ -25,10 +25,12 @@ function read() {
     from: id('from').value, to: id('to').value, sign: clean(id('sign').value),
     agree: id('agree').checked
   };
-  const before = Math.max(0, day(START)-day(data.start)) || 0;
-  const after = Math.max(0, day(data.back)-day(BACK)) || 0;
+  // The first day back is a workday, never an extra leave day.
+  const beforeEnd = Math.min(day(START),day(data.back));
+  const before = Math.max(0, beforeEnd-day(data.start)) || 0;
+  const after = Math.max(0, day(data.back)-day(AFTER_TET)) || 0;
   data.extra = extras[(before ? 1 : 0) + (after ? 2 : 0)];
-  data.days = [before && range(data.start, '2027-02-04'), after && range(BACK, dateOf(day(data.back)-1))].filter(Boolean).join(' và ');
+  data.days = [before && range(data.start, dateOf(beforeEnd-1)), after && range(AFTER_TET, dateOf(day(data.back)-1))].filter(Boolean).join(' và ');
   data.extended = before > 2 || after > 2;
   data.hours = data.from + '–' + data.to;
   data.overnight = data.to && data.from && data.to < data.from;
@@ -37,6 +39,9 @@ function read() {
 
 function feedback() {
   const d = read();
+  id('back').min = d.start ? dateOf(day(d.start)+1) : '';
+  id('arrive').min = d.start;
+  id('arrive').max = d.back;
   for (const key of ['start','back','arrive']) {
     const label = id(key).nextElementSibling;
     label.textContent = d[key] ? vn(d[key]) : 'Chọn ngày';
@@ -59,8 +64,9 @@ function validate(d, page) {
     if (d.job === '__other_option__' && !d.other) return ['other','Hãy ghi rõ vị trí công việc.'];
   } else if (page === 1) {
     if (!d.start || d.start > START) return ['start','Ngày bắt đầu nghỉ phải là 05/02/2027 hoặc sớm hơn.'];
-    if (!d.back || d.back < BACK) return ['back','Chọn ngày đi làm lại từ 11/02/2027 trở đi.'];
-    if (!d.arrive) return ['arrive','Bạn cần chọn ngày lên lại sau Tết.'];
+    if (!d.back) return ['back','Vui lòng chọn ngày bạn cam kết đi làm lại.'];
+    if (d.back <= d.start) return ['back','Ngày đi làm lại phải sau ngày bắt đầu nghỉ.'];
+    if (!d.arrive) return ['arrive','Bạn cần chọn ngày lên lại.'];
     if (d.arrive < d.start) return ['arrive','Ngày lên lại phải từ ngày bắt đầu nghỉ trở đi.'];
     if (d.arrive > d.back) return ['arrive','Ngày lên lại đang muộn hơn ngày đi làm. Bạn kiểm tra lại hai ngày này nhé.'];
     if (!d.from || !d.to) return [d.from ? 'to' : 'from','Vui lòng điền cả giờ bắt đầu và kết thúc của ca đầu tiên.'];
@@ -71,18 +77,19 @@ function validate(d, page) {
   }
 }
 
-function summary(d) {
-  const list = id('summary');
+function summary(d, list = id('summary')) {
   list.replaceChildren();
   const rows = [
     ['Nhân viên',d.name],
-    ['Nơi làm việc',d.branch + ' · ' + (d.other || d.job)],
+    ['Chi nhánh',d.branch],
+    ['Vị trí',d.other || d.job],
     ['Thời gian nghỉ',range(d.start,dateOf(day(d.back)-1))],
     ['Ngày lên lại',vn(d.arrive)],
     ['Đi làm lại',vn(d.back),'important'],
     ['Ca đầu tiên',d.hours + (d.overnight ? ' (hôm sau)' : ''),'important'],
     ['Nghỉ thêm',d.days ? d.days + ' · Chờ duyệt' : 'Không',d.days ? 'review' : '']
   ];
+  if (list === id('details')) rows.push(['Xác nhận',d.sign + ' · Đã cam kết']);
   for (const [k,v,css] of rows) {
     const row = document.createElement('div');
     const label = document.createElement('dt');
@@ -127,8 +134,8 @@ function warn(field,msg) {
   if (el.getBoundingClientRect().top < 20) el.scrollIntoView({block:'center'});
 }
 
-// Native top-level POST keeps the real Google confirmation or validation error visible.
-// The only destination is the public employee form. Nothing is saved in this site.
+// Keep the true Google confirmation or validation error visible next to the local copy.
+// A frame load alone does not prove that the response was accepted.
 function fields(d) {
   const values = {
     fvv:'1', pageHistory:d.days ? '0,1,2,3' : '0,1,3',
@@ -192,24 +199,61 @@ form.addEventListener('submit', e => {
     return;
   }
   busy = true;
+  summary(d,id('details'));
+  id('response-title').textContent = 'Đang gửi đăng ký…';
+  id('retry').hidden = true;
   next.disabled = true;
   prev.disabled = true;
   next.querySelector('span').textContent = 'Đang gửi…';
+  id('receipt').hidden = false;
+  document.querySelector('nav').hidden = true;
+  form.hidden = true;
+  id('receipt-title').focus({preventScroll:true});
+  id('panel').scrollIntoView({block:'start'});
+  clearTimeout(receiptTimer);
+  receiptTimer = setTimeout(() => {
+    if (!busy) return;
+    id('response-title').textContent = 'Chưa nhận được thông báo tiếp nhận';
+    id('retry').hidden = false;
+  }, 25000);
 });
+let receiptTimer;
+id('answer').addEventListener('load', () => {
+  if (!busy) return;
+  clearTimeout(receiptTimer);
+  id('response-title').textContent = 'Kết quả gửi phiếu';
+  id('retry').hidden = false;
+});
+id('retry').onclick = () => {
+  clearTimeout(receiptTimer);
+  busy = false;
+  id('receipt').hidden = true;
+  id('answer').src = 'about:blank';
+  form.hidden = false;
+  document.querySelector('nav').hidden = false;
+  prev.disabled = false;
+  id('agree').checked = false;
+  show(2);
+  id('error').textContent = 'Nếu LỤC đã nhận phiếu, bạn không cần gửi lại. Hãy báo quản lý nếu cần thay đổi lịch.';
+  id('error').hidden = false;
+};
+id('save').onclick = () => {
+  const lines = Array.from(id('details').children, row => row.firstChild.textContent + ' • ' + row.lastChild.textContent);
+  const content = ['LỤC COFFEE & TEA', 'Lịch đăng ký nghỉ Tết 2027', '', ...lines, '', id('pledge').textContent.trim(),
+    '', 'Bản lưu thông tin đã điền. Mọi đề nghị nghỉ thêm đều cần Ban Quản lý phê duyệt.'];
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + content.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.download = 'LUC-lich-nghi-Tet-2027.txt';
+  link.href = url;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
 prev.onclick = () => { if (!busy && step > 0) show(step-1); };
 tabs.forEach((tab,i) => { tab.onclick = () => { if (i < step && !busy) show(i); }; });
 id('rules').onclick = () => id('policy').showModal();
 id('close').onclick = id('dismiss').onclick = () => id('policy').close();
-window.addEventListener('pageshow', () => {
-  if (busy) {
-    busy = false;
-    prev.disabled = false;
-    id('agree').checked = false;
-    show(2);
-    id('error').textContent = 'Nếu đã thấy thông báo gửi thành công, bạn không cần gửi lại.';
-    id('error').hidden = false;
-  }
-  feedback();
-});
+window.addEventListener('pageshow',feedback);
 next.disabled = false;
 feedback();
