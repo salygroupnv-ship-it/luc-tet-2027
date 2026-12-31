@@ -187,7 +187,7 @@ form.addEventListener('submit', e => {
   if (step < 2) { e.preventDefault(); show(step+1); return; }
   if (!navigator.onLine || !('FormDataEvent' in window)) {
     e.preventDefault();
-    id('error').textContent = navigator.onLine ? 'Hãy mở biểu mẫu Google Forms ở cuối trang để gửi từ trình duyệt này.' : 'Bạn đang mất kết nối. Hãy kiểm tra mạng rồi gửi lại.';
+    id('error').textContent = navigator.onLine ? 'Trình duyệt này chưa hỗ trợ gửi phiếu. Hãy mở lại trang bằng phiên bản mới của Chrome hoặc Safari.' : 'Bạn đang mất kết nối. Hãy kiểm tra mạng rồi gửi lại.';
     id('error').hidden = false;
     return;
   }
@@ -206,7 +206,7 @@ window.addEventListener('pageshow', () => {
     prev.disabled = false;
     id('agree').checked = false;
     show(2);
-    id('error').textContent = 'Nếu Google đã báo gửi thành công, bạn không cần gửi lại.';
+    id('error').textContent = 'Nếu đã thấy thông báo gửi thành công, bạn không cần gửi lại.';
     id('error').hidden = false;
   }
   feedback();
