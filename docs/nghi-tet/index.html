@@ -9,8 +9,8 @@
   <title>Đăng ký nghỉ Tết 2027 · Lục Coffee &amp; Tea</title>
   <meta name="description" content="Nhân viên LỤC đăng ký ngày nghỉ, ngày lên lại và khung giờ nhận ca đầu tiên sau Tết Đinh Mùi 2027.">
   <link rel="icon" href="../luc-coffee-tea.png">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="form.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="form.js?v=6"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -57,7 +57,7 @@
         <button type="button" disabled><b>2</b>Lịch nghỉ</button><i></i>
         <button type="button" disabled><b>3</b>Cam kết</button>
       </nav>
-      <form id="leave" novalidate autocomplete="off" method="post" accept-charset="UTF-8" target="luc-response" action="https://docs.google.com/forms/d/e/1FAIpQLScNcUsRl4Q8QCe9zFxc92fWziBTwqbHaXOJ0SeXUyQboyv3Hw/formResponse?embedded=true">
+      <form id="leave" novalidate autocomplete="off" method="post">
         <section>
           <h2 tabindex="-1">Thông tin nhân viên</h2>
           <p class="lead">Phiếu này dành riêng cho các bạn nghỉ Tết tại LỤC.</p>
@@ -106,27 +106,25 @@
           <label for="sign">Nhập lại họ và tên để xác nhận</label>
           <input id="sign" type="text" maxlength="100" placeholder="Họ và tên của bạn" required>
           <label class="pledge"><input id="agree" type="checkbox" required><span id="pledge">Tôi đã đọc chính sách nghỉ Tết của LỤC và cam kết đi làm lại đúng ngày, đúng ca đã thống nhất. Tôi sẽ báo ngay nếu có thay đổi và chỉ nghỉ thêm hoặc đổi lịch khi Ban Quản lý chấp thuận.</span></label>
-          <p class="hint">Bấm “Gửi đăng ký” để nộp phiếu. Bạn sẽ xem được lịch vừa điền và thông báo tiếp nhận ngay tại đây.</p>
+          <p class="hint">Chỉ cần bấm “Gửi đăng ký” một lần và đợi LỤC xác nhận đã nhận phiếu.</p>
         </section>
         <p id="error" role="alert" hidden></p>
         <div class="actions">
           <button id="prev" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>Quay lại</button>
-          <button id="next" type="submit" disabled><span>Tiếp tục</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button id="next" type="submit" disabled><span aria-live="polite">Tiếp tục</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
       </form>
       <section id="receipt" hidden aria-labelledby="receipt-title">
-        <h2 id="receipt-title" tabindex="-1">Lịch bạn vừa điền</h2>
-        <dl id="details"></dl>
-        <div class="result">
-          <h3 id="response-title" role="status">Đang gửi đăng ký…</h3>
-          <iframe name="luc-response" id="answer" title="Thông báo tiếp nhận của LỤC" referrerpolicy="no-referrer"></iframe>
-          <p class="hint">Nếu chưa thấy thông báo “LỤC đã nhận đăng ký”, hãy kiểm tra mạng và liên hệ quản lý trước khi gửi lại.</p>
-        </div>
-        <div class="actions">
-          <button id="retry" type="button" hidden>Kiểm tra lại</button>
-          <button id="save" type="button" class="primary">Lưu phiếu</button>
-        </div>
-        <p class="hint">Bạn có thể lưu lịch vừa điền trên thiết bị. Nghỉ thêm vẫn cần Ban Quản lý phê duyệt.</p>
+        <div class="accepted" aria-hidden="true"><svg class="icon"><use href="#check"/></svg></div>
+        <h2 id="receipt-title" tabindex="-1" role="status">LỤC đã nhận đăng ký</h2>
+        <p class="lead" id="receipt-line"></p>
+        <p id="approval" class="notice" hidden>Phần xin nghỉ thêm đang chờ Ban Quản lý duyệt.</p>
+        <details>
+          <summary>Xem lại phiếu đã gửi</summary>
+          <dl id="details"></dl>
+          <button id="save" type="button" class="primary">Tải bản lưu</button>
+        </details>
+        <p class="hint">Nếu cần đổi lịch, bạn hãy báo trực tiếp cho quản lý.</p>
       </section>
     </div>
   </main>

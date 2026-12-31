@@ -123,36 +123,54 @@ function warn(field,msg) {
   if (el.getBoundingClientRect().top < 20) el.scrollIntoView({block:'center'});
 }
 
-// Keep the true Google confirmation or validation error visible next to the local copy.
-// A frame load alone does not prove that the response was accepted.
-function fields(d) {
-  const values = {
-    fvv:'1', pageHistory:d.days ? '0,1,2,3' : '0,1,3',
-    'entry.1646913698':d.name, 'entry.1266943042':d.branch,
-    'entry.1137464481':d.job, 'entry.826503135':d.hours,
-    'entry.1677320427':d.extra, 'entry.720525810':d.sign,
-    'entry.440692413':id('pledge').textContent.trim()
-  };
-  if (d.other) values['entry.1137464481.other_option_response'] = d.other;
-  if (d.days) values['entry.774422632'] = d.days;
-  // Both existing Google Forms questions refer to the same personal commitment.
-  // The schedule in Sheets uses the last date, not the company's reference date.
-  for (const [field,date] of [[762278689,d.start],[556436574,d.arrive],[248075817,d.arrive]]) {
-    const [year,month,dd] = date.split('-');
-    const prefix = 'entry.' + field;
-    values[prefix+'_year'] = year;
-    values[prefix+'_month'] = String(Number(month));
-    values[prefix+'_day'] = String(Number(dd));
-  }
-  return values;
+const endpoint = 'https://luc-cafe-lich-tet-dinh-mui-2027.salygroup-nv.chatgpt.site/api/leave-registration';
+let requestKey = '', lastPayload = '';
+const uncertain = 'Chưa xác nhận được phiếu. Giữ nguyên thông tin, kiểm tra kết nối rồi bấm lại để kiểm tra cùng mã phiếu.';
+
+function setSending(sending) {
+  busy = sending;
+  next.disabled = prev.disabled = sending;
+  id('sign').disabled = id('agree').disabled = sending;
+  tabs.forEach((tab,i) => { tab.disabled = sending || i >= step; });
+  next.querySelector('span').textContent = sending ? 'Đang gửi…' : 'Gửi đăng ký';
 }
 
-form.addEventListener('formdata', e => {
-  if (!busy) return;
-  e.formData.delete('branch');
-  e.formData.delete('job');
-  for (const [name,value] of Object.entries(fields(read()))) e.formData.set(name,value);
-});
+function showReceipt(d) {
+  summary(d,id('details'));
+  id('receipt-line').textContent = 'Ca bạn đã đăng ký ngày ' + vn(d.arrive) + ' từ ' + d.from + ' đến ' + d.to + (d.overnight ? ' sáng hôm sau.' : '.');
+  id('approval').hidden = !d.days;
+  document.querySelector('nav').hidden = true;
+  form.hidden = true;
+  id('receipt').hidden = false;
+  id('receipt-title').focus({preventScroll:true});
+  id('panel').scrollIntoView({block:'start'});
+}
+
+async function send(d) {
+  const {name,branch,job,other,arrive,from,to,sign,agree} = d;
+  const payload = {name,branch,job,other,arrive,from,to,sign,agree};
+  const content = JSON.stringify(payload);
+  if (lastPayload !== content) {
+    requestKey = crypto.randomUUID();
+    lastPayload = content;
+  }
+  const submissionId = requestKey;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch(endpoint, {
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+      headers:{'Content-Type':'application/json','X-Luc':'leave'},
+      body:JSON.stringify({...payload, submissionId}), signal:controller.signal
+    });
+    const result = await response.json();
+    if (response.ok && result?.ok === true && result.submissionId === submissionId && !result.error) return '';
+    if (result?.ok === false && typeof result.error === 'string' && result.error.trim()) return result.error;
+    return uncertain;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 form.addEventListener('input', e => {
   id('error').hidden = true;
   form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
@@ -170,64 +188,38 @@ for (const input of form.querySelectorAll('input[type=date]')) {
     try { input.showPicker(); } catch { /* Native control remains available. */ }
   });
 }
-form.addEventListener('submit', e => {
-  if (busy) { e.preventDefault(); return; }
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
   const d = read();
   for (let i = 0; i <= step; i++) {
     const problem = validate(d,i);
     if (problem) {
-      e.preventDefault();
       if (i !== step) show(i);
       warn(...problem);
       return;
     }
   }
-  if (step < 2) { e.preventDefault(); show(step+1); return; }
-  if (!navigator.onLine || !('FormDataEvent' in window)) {
-    e.preventDefault();
-    id('error').textContent = navigator.onLine ? 'Trình duyệt này chưa hỗ trợ gửi phiếu. Hãy mở lại trang bằng phiên bản mới của Chrome hoặc Safari.' : 'Bạn đang mất kết nối. Hãy kiểm tra mạng rồi gửi lại.';
-    id('error').hidden = false;
-    return;
+  if (step < 2) { show(step+1); return; }
+  id('error').hidden = true;
+  let error = '';
+  if (navigator.onLine === false) {
+    error = 'Bạn đang mất kết nối. Hãy kiểm tra mạng rồi gửi lại.';
+  } else if (!window.crypto?.randomUUID || !window.fetch || !window.AbortController) {
+    error = 'Vui lòng mở trang bằng phiên bản mới của Chrome hoặc Safari để gửi phiếu.';
+  } else {
+    setSending(true);
+    try { error = await send(d); }
+    catch { error = uncertain; }
+    if (!error) {
+      showReceipt(d);
+      return;
+    }
+    setSending(false);
   }
-  busy = true;
-  summary(d,id('details'));
-  id('response-title').textContent = 'Đang gửi đăng ký…';
-  id('retry').hidden = true;
-  next.disabled = true;
-  prev.disabled = true;
-  next.querySelector('span').textContent = 'Đang gửi…';
-  id('receipt').hidden = false;
-  document.querySelector('nav').hidden = true;
-  form.hidden = true;
-  id('receipt-title').focus({preventScroll:true});
-  id('panel').scrollIntoView({block:'start'});
-  clearTimeout(receiptTimer);
-  receiptTimer = setTimeout(() => {
-    if (!busy) return;
-    id('response-title').textContent = 'Chưa nhận được thông báo tiếp nhận';
-    id('retry').hidden = false;
-  }, 25000);
-});
-let receiptTimer;
-id('answer').addEventListener('load', () => {
-  if (!busy) return;
-  clearTimeout(receiptTimer);
-  id('response-title').textContent = 'Kết quả gửi phiếu';
-  id('retry').hidden = false;
-});
-id('retry').onclick = () => {
-  clearTimeout(receiptTimer);
-  busy = false;
-  id('receipt').hidden = true;
-  id('answer').src = 'about:blank';
-  form.hidden = false;
-  document.querySelector('nav').hidden = false;
-  prev.disabled = false;
-  id('agree').checked = false;
-  show(2);
-  id('error').textContent = 'Nếu LỤC đã nhận phiếu, bạn không cần gửi lại. Hãy báo quản lý nếu cần thay đổi lịch.';
+  id('error').textContent = error;
   id('error').hidden = false;
-};
+});
 id('save').onclick = () => {
   const lines = Array.from(id('details').children, row => row.firstChild.textContent + ' • ' + row.lastChild.textContent);
   const content = ['LỤC COFFEE & TEA', 'Lịch đăng ký nghỉ Tết 2027', '', ...lines, '', id('pledge').textContent.trim(),
