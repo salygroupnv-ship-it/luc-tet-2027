@@ -37,6 +37,11 @@ function read() {
 
 function feedback() {
   const d = read();
+  for (const key of ['start','back','arrive']) {
+    const label = id(key).nextElementSibling;
+    label.textContent = d[key] ? vn(d[key]) : 'Chọn ngày';
+    label.classList.toggle('empty', !d[key]);
+  }
   id('other').hidden = d.job !== '__other_option__';
   id('other').required = !id('other').hidden;
   const box = id('request');
@@ -156,6 +161,17 @@ form.addEventListener('input', e => {
   if (e.target !== id('agree')) id('agree').checked = false;
   feedback();
 });
+form.addEventListener('change',feedback);
+// Keep the browser date picker and its keyboard support. Show the chosen date in Vietnamese.
+for (const input of form.querySelectorAll('input[type=date]')) {
+  input.addEventListener('keydown', () => input.classList.add('keyboard'));
+  input.addEventListener('blur', () => input.classList.remove('keyboard'));
+  input.addEventListener('pointerdown', () => input.classList.remove('keyboard'));
+  input.addEventListener('click', () => {
+    if (!input.showPicker) return;
+    try { input.showPicker(); } catch { /* Native control remains available. */ }
+  });
+}
 form.addEventListener('submit', e => {
   if (busy) { e.preventDefault(); return; }
   const d = read();

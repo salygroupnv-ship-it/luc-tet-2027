@@ -27,9 +27,9 @@ aside{position:relative;isolation:isolate;overflow:hidden;text-align:center;min-
 .season,.period{justify-content:center;gap:9px}
 .season{color:var(--gold);font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em}
 .season svg{width:21px;height:21px}
-h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+h1,h2{font-family:"Times New Roman",Times,serif;letter-spacing:-.03em}
 h1{font-weight:400;font-size:clamp(3.85rem,6.1vw,4.7rem);line-height:1.04;margin:22px 0 32px}
-h1 em{display:block;color:#ffdb91;font-weight:400;letter-spacing:-.045em}
+h1 em{display:block;color:#ffdb91;font-weight:400;font-style:normal;transform:skew(-8deg);letter-spacing:-.03em}
 .period{font-size:1.2rem;font-weight:600;letter-spacing:.02em}
 .period svg{color:var(--gold)}
 .hero p{color:#d4e6d9;font-size:.92rem;margin-top:5px}
@@ -55,6 +55,13 @@ input::placeholder{color:#83908b}
 input:not([type=radio],[type=checkbox]):focus{outline:0;border-color:var(--jade);box-shadow:0 0 0 3px #1765491c}
 input[type=date],input[type=time]{appearance:none;-webkit-appearance:none;line-height:1.2}
 input::-webkit-date-and-time-value{text-align:left}
+.date{position:relative;min-width:0}
+.date input{cursor:pointer}
+.date span,.date svg{pointer-events:none;position:absolute}
+.date span{inset:2px;border-radius:11px;background:white;display:flex;align-items:center;padding-left:12px;font-variant-numeric:tabular-nums}
+.date span.empty{color:#6a7972}
+.date svg{top:50%;right:13px;color:var(--jade);transform:translateY(-50%);width:18px}
+.date input.keyboard:focus~*{display:none}
 .profile{position:relative}
 .profile .icon{position:absolute;left:15px;top:14px;color:#84988e}
 #full{padding-left:46px}
@@ -129,12 +136,13 @@ dialog::backdrop{background:#062c23a6;backdrop-filter:blur(3px)}
   .season{font-size:.68rem;letter-spacing:.12em}
   .season svg{width:17px;height:17px}
   h1{font-size:clamp(2rem,6vw,2.55rem);margin:11px 0 14px;line-height:1.08}
-  h1 em{display:inline}
-  .shop{width:51%;right:-5%;left:auto}
+  h1 em{display:inline-block}
+  .shop{width:48%;right:-4%;left:auto}
   .period{font-size:.94rem}
   .period .icon{width:17px;height:17px}
   .hero p{font-size:.78rem;margin-top:2px}
-  .festive{width:70%;left:31%;top:-10%}
+  .festive{width:62%;left:48%;top:-10%}
+  .festive use[href="#flower"],.festive use[href="#burst"]:nth-of-type(2){display:none}
   .panel{padding:28px 27px 30px}
   form{margin-top:26px}
   .choices span{font-size:.91rem}
@@ -165,6 +173,8 @@ dialog::backdrop{background:#062c23a6;backdrop-filter:blur(3px)}
   legend,label{font-size:.89rem}
   section>label:not(.pledge),fieldset,.pair:not(.time){margin-top:19px}
   .pair,.pair:not(.time){gap:9px}
+  .date span{padding-left:8px;font-size:.93rem}
+  .date svg{right:9px;width:16px}
   input:not([type=radio],[type=checkbox]){height:48px;padding-inline:10px}
   #full{padding-left:43px}
   .choices{gap:6px}

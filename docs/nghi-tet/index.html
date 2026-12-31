@@ -9,8 +9,8 @@
   <title>Đăng ký nghỉ Tết 2027 · Lục Coffee &amp; Tea</title>
   <meta name="description" content="Nhân viên LỤC đăng ký ngày nghỉ, ngày lên lại và khung giờ nhận ca đầu tiên sau Tết Đinh Mùi 2027.">
   <link rel="icon" href="../luc-coffee-tea.png">
-  <link rel="stylesheet" href="style.css?v=1">
-  <script defer src="form.js?v=1"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="form.js?v=2"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -83,12 +83,12 @@
           <h2 tabindex="-1">Lịch nghỉ và trở lại</h2>
           <p class="lead">Lịch chung đã điền sẵn. Nếu xin nghỉ thêm, bạn chỉnh ngày bên dưới để quản lý xem xét.</p>
           <div class="pair">
-            <div><label for="start">Bắt đầu nghỉ</label><input type="date" id="start" value="2027-02-05" max="2027-02-05" required></div>
-            <div><label for="back">Cam kết đi làm lại</label><input type="date" id="back" value="2027-02-11" min="2027-02-11" required></div>
+            <div><label for="start">Bắt đầu nghỉ</label><div class="date"><input type="date" id="start" value="2027-02-05" max="2027-02-05" required><span aria-hidden="true">05/02/2027</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
+            <div><label for="back">Cam kết đi làm lại</label><div class="date"><input type="date" id="back" value="2027-02-11" min="2027-02-11" required><span aria-hidden="true">11/02/2027</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
           </div>
           <div id="request" class="notice" role="status" hidden></div>
           <label for="arrive">Ngày bạn lên lại sau Tết</label>
-          <input type="date" id="arrive" required aria-describedby="hint">
+          <div class="date"><input type="date" id="arrive" required aria-describedby="hint"><span aria-hidden="true">Chọn ngày</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div>
           <p id="hint" class="hint">Nếu ở tại chỗ, chọn ngày bạn sẵn sàng đi làm.</p>
           <fieldset><legend>Giờ nhận ca đầu tiên</legend><div class="pair time">
             <div><label for="from">Bắt đầu</label><input type="time" id="from" required></div>
