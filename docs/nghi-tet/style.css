@@ -46,7 +46,7 @@ nav .done+i{background:#70a991}
 form{flex:1;display:flex;flex-direction:column;margin-top:37px}
 h2{font-size:clamp(1.95rem,3.1vw,2.35rem);line-height:1.16;color:var(--pine);font-weight:600;outline:none}
 .lead{font-size:.945rem;color:var(--muted);margin-top:8px;line-height:1.55}
-section>label:not(.pledge),fieldset,.pair:not(.time){display:block;margin-top:24px}
+section>label:not(.pledge),fieldset,.schedule{display:block;margin-top:24px}
 fieldset{border:none;min-inline-size:0}
 legend,label{font-weight:650;font-size:.94rem}
 legend,label:not(.pledge){display:block;margin-bottom:9px}
@@ -74,8 +74,17 @@ input::-webkit-date-and-time-value{text-align:left}
 .choices :checked+span{color:#0c5039;background:#e5f3e9;border-color:var(--jade);box-shadow:inset 0 0 0 .5px var(--jade);font-weight:700}
 @media(hover:hover){.choices label:hover span{border-color:var(--jade)}}
 #other{margin-top:10px}
-.pair,.pair:not(.time){min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair{min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .pair>div{min-width:0}
+.schedule{background:#f0f5ef;border-radius:14px;padding:15px 18px;color:var(--pine)}
+.schedule h3{display:flex;align-items:center;gap:7px;font-size:.9rem;margin:0 0 12px}
+.schedule .icon{width:16px;height:16px}
+.schedule dl{display:grid;grid-template-columns:1fr 1fr;padding:0;margin:0;background:none}
+.schedule dl div{display:block;padding:0}
+.schedule dl div+div{border:0;border-left:1px solid #ceddcf;padding-left:18px}
+.schedule dt{font-size:.85rem}
+.schedule dd{text-align:left;font-size:1.05rem;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.required{color:var(--brick)}
 .time label{font-size:.84rem;color:var(--muted);font-weight:500;margin-bottom:5px}
 .hint{color:var(--muted);font-size:.875rem;margin-top:7px}
 .hint:empty{display:none}
@@ -173,8 +182,11 @@ dialog::backdrop{background:#062c23a6;backdrop-filter:blur(3px)}
   h2{font-size:1.77rem}
   .lead{font-size:.89rem;margin-top:6px}
   legend,label{font-size:.89rem}
-  section>label:not(.pledge),fieldset,.pair:not(.time){margin-top:19px}
-  .pair,.pair:not(.time){gap:9px}
+  section>label:not(.pledge),fieldset,.schedule{margin-top:19px}
+  .pair{gap:9px}
+  .schedule{padding:13px}
+  .schedule dl div+div{padding-left:13px}
+  .schedule dd{font-size:1rem}
   .date span{padding-left:8px;font-size:.93rem}
   .date svg{right:9px;width:16px}
   input:not([type=radio],[type=checkbox]){height:48px;padding-inline:10px}
@@ -196,7 +208,6 @@ dialog::backdrop{background:#062c23a6;backdrop-filter:blur(3px)}
   .panel{padding-inline:12px}
   .policy .icon{display:none}
   nav button{font-size:.72rem;gap:3px}
-  .pair:not(.time){grid-template-columns:1fr}
   h1{font-size:2rem}
   .season{font-size:.58rem}
   .shop{width:62%;object-position:42% 24%}

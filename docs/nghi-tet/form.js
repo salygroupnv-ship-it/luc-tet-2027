@@ -13,7 +13,8 @@ const vn = s => s.split('-').reverse().join('/');
 const day = s => Date.parse(s + 'T00:00:00Z') / 86400000;
 const dateOf = n => new Date(n * 86400000).toISOString().slice(0, 10);
 const range = (a,b) => vn(a) + (a === b ? '' : ' – ' + vn(b));
-const extras = ['Không xin nghỉ thêm','Xin nghỉ thêm trước Tết','Xin nghỉ thêm sau Tết','Xin nghỉ thêm cả trước và sau Tết'];
+const validReturn = date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+  date >= AFTER_TET && Number.isFinite(day(date)) && dateOf(day(date)) === date;
 let step = 0, busy = false;
 
 function read() {
@@ -21,17 +22,15 @@ function read() {
   const data = {
     name: clean(id('full').value), branch: form.elements.branch.value, job,
     other: job === '__other_option__' ? clean(id('other').value) : '',
-    start: id('start').value, back: id('back').value, arrive: id('arrive').value,
+    start: START, arrive: id('arrive').value,
     from: id('from').value, to: id('to').value, sign: clean(id('sign').value),
     agree: id('agree').checked
   };
-  // The first day back is a workday, never an extra leave day.
-  const beforeEnd = Math.min(day(START),day(data.back));
-  const before = Math.max(0, beforeEnd-day(data.start)) || 0;
-  const after = Math.max(0, day(data.back)-day(AFTER_TET)) || 0;
-  data.extra = extras[(before ? 1 : 0) + (after ? 2 : 0)];
-  data.days = [before && range(data.start, dateOf(beforeEnd-1)), after && range(AFTER_TET, dateOf(day(data.back)-1))].filter(Boolean).join(' và ');
-  data.extended = before > 2 || after > 2;
+  // The return date is the first workday, so leave ends the day before it.
+  const after = validReturn(data.arrive) ? day(data.arrive) - day(AFTER_TET) : 0;
+  data.extra = after ? 'Xin nghỉ thêm sau Tết' : 'Không xin nghỉ thêm';
+  data.days = after ? range(AFTER_TET, dateOf(day(data.arrive)-1)) : '';
+  data.extended = after > 2;
   data.hours = data.from + '–' + data.to;
   data.overnight = data.to && data.from && data.to < data.from;
   return data;
@@ -39,20 +38,15 @@ function read() {
 
 function feedback() {
   const d = read();
-  id('back').min = d.start ? dateOf(day(d.start)+1) : '';
-  id('arrive').min = d.start;
-  id('arrive').max = d.back;
-  for (const key of ['start','back','arrive']) {
-    const label = id(key).nextElementSibling;
-    label.textContent = d[key] ? vn(d[key]) : 'Chọn ngày';
-    label.classList.toggle('empty', !d[key]);
-  }
+  const label = id('arrive').nextElementSibling;
+  label.textContent = d.arrive ? vn(d.arrive) : 'Chọn ngày';
+  label.classList.toggle('empty', !d.arrive);
   id('other').hidden = d.job !== '__other_option__';
   id('other').required = !id('other').hidden;
   const box = id('request');
   box.hidden = !d.days;
-  box.textContent = d.extra + ' · ' + d.days + '. Báo trước ít nhất 30 ngày và chờ Ban Quản lý duyệt.' +
-    (d.extended ? ' Bạn xin nghỉ thêm quá 2 ngày trước hoặc sau Tết. Hãy trao đổi trực tiếp với quản lý.' : '');
+  box.textContent = d.days ? 'Bạn xin nghỉ thêm ' + d.days + '. Hãy báo trước ít nhất 30 ngày và chờ Ban Quản lý duyệt.' +
+    (d.extended ? ' Vì thời gian nghỉ thêm vượt quá 2 ngày, bạn cần trao đổi trực tiếp với quản lý.' : '') : '';
   id('night').textContent = d.overnight ? 'Ca qua đêm, kết thúc lúc ' + d.to + ' sáng hôm sau.' : '';
 }
 
@@ -63,12 +57,8 @@ function validate(d, page) {
     if (!d.job) return ['job','Hãy chọn vị trí công việc hiện tại.'];
     if (d.job === '__other_option__' && !d.other) return ['other','Hãy ghi rõ vị trí công việc.'];
   } else if (page === 1) {
-    if (!d.start || d.start > START) return ['start','Ngày bắt đầu nghỉ phải là 05/02/2027 hoặc sớm hơn.'];
-    if (!d.back) return ['back','Vui lòng chọn ngày bạn cam kết đi làm lại.'];
-    if (d.back <= d.start) return ['back','Ngày đi làm lại phải sau ngày bắt đầu nghỉ.'];
-    if (!d.arrive) return ['arrive','Bạn cần chọn ngày lên lại.'];
-    if (d.arrive < d.start) return ['arrive','Ngày lên lại phải từ ngày bắt đầu nghỉ trở đi.'];
-    if (d.arrive > d.back) return ['arrive','Ngày lên lại đang muộn hơn ngày đi làm. Bạn kiểm tra lại hai ngày này nhé.'];
+    if (!d.arrive) return ['arrive','Vui lòng chọn ngày bạn cam kết lên lại làm việc.'];
+    if (!validReturn(d.arrive)) return ['arrive','Vui lòng chọn một ngày hợp lệ từ 11/02/2027 trở đi.'];
     if (!d.from || !d.to) return [d.from ? 'to' : 'from','Vui lòng điền cả giờ bắt đầu và kết thúc của ca đầu tiên.'];
     if (d.from === d.to) return ['to','Giờ kết thúc phải khác giờ bắt đầu.'];
   } else {
@@ -83,11 +73,10 @@ function summary(d, list = id('summary')) {
     ['Nhân viên',d.name],
     ['Chi nhánh',d.branch],
     ['Vị trí',d.other || d.job],
-    ['Thời gian nghỉ',range(d.start,dateOf(day(d.back)-1))],
-    ['Ngày lên lại',vn(d.arrive)],
-    ['Đi làm lại',vn(d.back),'important'],
-    ['Ca đầu tiên',d.hours + (d.overnight ? ' (hôm sau)' : ''),'important'],
-    ['Nghỉ thêm',d.days ? d.days + ' · Chờ duyệt' : 'Không',d.days ? 'review' : '']
+    ['Lịch nghỉ chung',range(d.start,dateOf(day(AFTER_TET)-1))],
+    ['Nghỉ thêm',d.days ? d.days + ' · Chờ duyệt' : 'Không',d.days ? 'review' : ''],
+    ['Ngày cam kết đi làm lại',vn(d.arrive),'important'],
+    ['Ca đầu tiên',d.hours + (d.overnight ? ' (hôm sau)' : ''),'important']
   ];
   if (list === id('details')) rows.push(['Xác nhận',d.sign + ' · Đã cam kết']);
   for (const [k,v,css] of rows) {
@@ -146,7 +135,9 @@ function fields(d) {
   };
   if (d.other) values['entry.1137464481.other_option_response'] = d.other;
   if (d.days) values['entry.774422632'] = d.days;
-  for (const [field,date] of [[762278689,d.start],[556436574,d.arrive],[248075817,d.back]]) {
+  // Both existing Google Forms questions refer to the same personal commitment.
+  // The schedule in Sheets uses the last date, not the company's reference date.
+  for (const [field,date] of [[762278689,d.start],[556436574,d.arrive],[248075817,d.arrive]]) {
     const [year,month,dd] = date.split('-');
     const prefix = 'entry.' + field;
     values[prefix+'_year'] = year;

@@ -9,12 +9,13 @@
   <title>Đăng ký nghỉ Tết 2027 · Lục Coffee &amp; Tea</title>
   <meta name="description" content="Nhân viên LỤC đăng ký ngày nghỉ, ngày lên lại và khung giờ nhận ca đầu tiên sau Tết Đinh Mùi 2027.">
   <link rel="icon" href="../luc-coffee-tea.png">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="form.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="form.js?v=5"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
     <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v1.5"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
     <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0115 0"/></symbol>
@@ -81,15 +82,18 @@
         </section>
         <section hidden>
           <h2 tabindex="-1">Lịch nghỉ và trở lại</h2>
-          <p class="lead">Chọn ngày bạn cam kết đi làm lại và khung giờ có thể nhận ca đầu tiên. Nếu nghỉ thêm ngoài lịch chung, bạn cần chờ quản lý duyệt.</p>
-          <div class="pair">
-            <div><label for="start">Bắt đầu nghỉ</label><div class="date"><input type="date" id="start" value="2027-02-05" max="2027-02-05" required><span aria-hidden="true">05/02/2027</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
-            <div><label for="back">Ngày đi làm lại</label><div class="date"><input type="date" id="back" required><span aria-hidden="true">Chọn ngày</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div></div>
+          <p class="lead">Chọn ngày bạn cam kết trở lại làm việc và khung giờ nhận ca đầu tiên.</p>
+          <div class="schedule">
+            <h3><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Lịch chung cố định của LỤC</h3>
+            <dl>
+              <div><dt>Bắt đầu nghỉ</dt><dd><time datetime="2027-02-05">05/02/2027</time></dd></div>
+              <div><dt>Đi làm lại</dt><dd><time datetime="2027-02-11">11/02/2027</time></dd></div>
+            </dl>
           </div>
+          <label for="arrive">Ngày bạn cam kết lên lại làm việc <span class="required" aria-hidden="true">*</span></label>
+          <div class="date"><input type="date" id="arrive" min="2027-02-11" required aria-describedby="hint"><span aria-hidden="true">Chọn ngày</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div>
+          <p id="hint" class="hint">Chọn 11/02/2027 nếu bạn đi làm theo lịch chung. Nếu lên muộn hơn, hãy chọn ngày cụ thể để quản lý xét duyệt.</p>
           <div id="request" class="notice" role="status" hidden></div>
-          <label for="arrive">Ngày bạn lên lại</label>
-          <div class="date"><input type="date" id="arrive" required aria-describedby="hint"><span aria-hidden="true">Chọn ngày</span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></div>
-          <p id="hint" class="hint">Nếu ở tại chỗ, chọn ngày bạn sẵn sàng đi làm.</p>
           <fieldset><legend>Giờ nhận ca đầu tiên</legend><div class="pair time">
             <div><label for="from">Bắt đầu</label><input type="time" id="from" required></div>
             <div><label for="to">Kết thúc</label><input type="time" id="to" required></div>
@@ -131,7 +135,7 @@
     <div class="modal">
       <button id="dismiss" type="button" aria-label="Đóng">×</button>
       <h2 id="ruleTitle">Quy định nghỉ Tết</h2>
-      <h3>Lịch nghỉ chính thức</h3><p>Từ 05/02 đến hết 10/02/2027, tổng cộng 6 ngày. Bạn tự chọn ngày đi làm lại và xác nhận lịch với quản lý.</p>
+      <h3>Lịch nghỉ chính thức</h3><p>Nhân viên đăng ký nghỉ Tết được nghỉ từ 05/02 đến hết 10/02/2027, tổng cộng 6 ngày. Ngày đi làm lại theo lịch chung là 11/02/2027. Bạn phải chọn ngày cam kết trở lại, kể cả khi xin nghỉ thêm.</p>
       <h3>Nếu cần nghỉ thêm</h3><p>Báo trước ít nhất 30 ngày và chờ Ban Quản lý xác nhận. Quy định này áp dụng cả khi nghỉ thêm 1–2 ngày. Nếu cần nghỉ quá 2 ngày trước hoặc quá 2 ngày sau Tết, hãy trao đổi trực tiếp với quản lý.</p>
       <h3>Khi quay lại</h3><p>Đi làm đúng ngày và ca đã thống nhất. Nếu không thể trở lại đúng hạn, hãy báo ngay cho Ban Quản lý. Không tự ý kéo dài kỳ nghỉ hoặc đổi ca khi chưa được chấp thuận.</p>
       <p>Việc tự ý nghỉ quá hạn, không báo hoặc không trở lại đúng hẹn sẽ được ghi nhận và xem xét theo nội quy, thỏa thuận làm việc và quy định hiện hành.</p>
